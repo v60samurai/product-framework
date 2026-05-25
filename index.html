@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Right · Product Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200..700;1,9..144,200..500&family=Figtree:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+
+/* ── RESET ──────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* ── TOKENS ─────────────────────────────────────────── */
+:root {
+  --cream:      oklch(96.8% 0.009 88);
+  --cream-2:    oklch(93.5% 0.013 88);
+  --cream-3:    oklch(88.0% 0.018 88);
+  --ink:        oklch(16.2% 0.018 258);
+  --ink-2:      oklch(40.0% 0.014 258);
+  --ink-3:      oklch(62.0% 0.010 258);
+  --ink-ghost:  oklch(90.0% 0.008 88);
+
+  --rust:       oklch(53.0% 0.165 42);
+  --rust-mid:   oklch(72.0% 0.090 42);
+  --rust-pale:  oklch(93.5% 0.028 42);
+  --rust-dim:   oklch(53.0% 0.165 42 / 0.12);
+
+  --pine:       oklch(40.0% 0.125 155);
+  --pine-pale:  oklch(91.5% 0.040 155);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* ── BASE ───────────────────────────────────────────── */
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Figtree', -apple-system, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NAV ────────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(24px, 5vw, 80px);
+  height: 56px;
+  transition: background 300ms var(--ease-out-quart),
+              border-color 300ms var(--ease-out-quart);
+  border-bottom: 1px solid transparent;
+}
+
+nav.scrolled {
+  background: oklch(96.8% 0.009 88 / 0.92);
+  backdrop-filter: blur(12px);
+  border-color: var(--cream-3);
+}
+
+.nav-logo {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: color 200ms;
+}
+
+.nav-links a:hover { color: var(--rust); }
+
+/* ── LAYOUT ─────────────────────────────────────────── */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 5vw, 80px);
+}
+
+.section-rule {
+  width: 48px;
+  height: 1.5px;
+  background: var(--rust);
+  margin-bottom: 16px;
+}
+
+/* ── SCROLL REVEAL ──────────────────────────────────── */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 700ms var(--ease-out-expo),
+              transform 700ms var(--ease-out-expo);
+}
+
+[data-reveal].in-view { opacity: 1; transform: none; }
+
+[data-reveal-delay="1"] { transition-delay: 80ms; }
+[data-reveal-delay="2"] { transition-delay: 160ms; }
+[data-reveal-delay="3"] { transition-delay: 240ms; }
+[data-reveal-delay="4"] { transition-delay: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
+
+/* ── HERO ───────────────────────────────────────────── */
+.hero {
+  padding: 140px 0 96px;
+  border-bottom: 1px solid var(--cream-3);
+}
+
+.hero-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: reveal-up 800ms var(--ease-out-expo) 100ms forwards;
+}
+
+.hero-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(64px, 9vw, 120px);
+  font-weight: 300;
+  font-optical-sizing: auto;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: reveal-up 900ms var(--ease-out-expo) 200ms forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--rust);
+}
+
+.hero-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+  opacity: 0;
+  animation: reveal-up 900ms var(--ease-out-expo) 350ms forwards;
+}
+
+@media (max-width: 680px) {
+  .hero-body { grid-template-columns: 1fr; gap: 24px; }
+}
+
+.hero-lead {
+  font-size: 1.1875rem;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1.7;
+  max-width: 52ch;
+}
+
+.hero-principles {
+  border-left: 2px solid var(--rust-mid);
+  padding-left: 24px;
+}
+
+.hero-principles p {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.hero-principles p strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── DIAMOND SECTION ────────────────────────────────── */
+.diamond-section {
+  padding: 80px 0;
+  border-bottom: 1px solid var(--cream-3);
+}
+
+.diamond-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 48px;
+}
+
+.diamond-wrap {
+  overflow-x: auto;
+}
+
+svg.double-diamond {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  min-width: 500px;
+}
+
+.dd-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: draw-path 1200ms var(--ease-out-expo) 600ms forwards;
+}
+
+@keyframes draw-path {
+  to { stroke-dashoffset: 0; }
+}
+
+.dd-path-right {
+  animation-delay: 900ms;
+}
+
+/* ── PHASES ─────────────────────────────────────────── */
+.phases { padding: 0 0 80px; }
+
+.phase {
+  padding: 80px 0;
+  border-bottom: 1px solid var(--cream-3);
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 64px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .phase { grid-template-columns: 1fr; gap: 48px; }
+}
+
+.phase-main { position: relative; }
+
+.phase-number-bg {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(96px, 14vw, 180px);
+  font-weight: 700;
+  line-height: 0.85;
+  color: var(--ink-ghost);
+  letter-spacing: -0.06em;
+  font-optical-sizing: auto;
+  position: absolute;
+  top: -16px;
+  right: 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+.phase-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.phase-tag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 2px;
+  background: var(--rust-dim);
+  color: var(--rust);
+}
+
+.phase-mode-tag {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.phase-heading {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.phase-tagline {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  color: var(--ink-2);
+  margin-bottom: 36px;
+  font-optical-sizing: auto;
+}
+
+.phase-rule {
+  height: 1px;
+  background: var(--cream-3);
+  margin-bottom: 32px;
+}
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+@media (max-width: 560px) {
+  .phase-grid { grid-template-columns: 1fr; }
+}
+
+.phase-col-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 16px;
+}
+
+.phase-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.phase-list li {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+  padding-left: 20px;
+  position: relative;
+}
+
+.phase-list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--rust-mid);
+  font-size: 0.75rem;
+  top: 0.2em;
+}
+
+.phase-list li strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.added-badge {
+  display: inline-block;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pine);
+  background: var(--pine-pale);
+  border: 1px solid color-mix(in oklch, var(--pine) 25%, var(--cream));
+  border-radius: 2px;
+  padding: 1px 5px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+/* ── EXAMPLE CALLOUT ────────────────────────────────── */
+.phase-example {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (max-width: 860px) {
+  .phase-example { position: static; }
+}
+
+.example-card {
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--rust);
+}
+
+.example-company {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 8px;
+}
+
+.example-body {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.example-result {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  line-height: 1.5;
+  padding: 10px 14px;
+  background: var(--cream-2);
+  border-radius: 4px;
+}
+
+.example-result strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.example-quote {
+  padding: 16px 20px;
+  background: var(--rust-pale);
+  border-radius: 4px;
+}
+
+.example-quote blockquote {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.9375rem;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.example-quote cite {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+/* ── CRAFT SECTION ──────────────────────────────────── */
+.craft-section {
+  padding: 96px 0;
+  border-bottom: 1px solid var(--cream-3);
+}
+
+.craft-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 64px;
+  align-items: end;
+}
+
+@media (max-width: 680px) {
+  .craft-header { grid-template-columns: 1fr; gap: 24px; }
+}
+
+.craft-section-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.craft-section-title em {
+  font-style: italic;
+  color: var(--rust);
+}
+
+.craft-intro {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto auto;
+  gap: 1px;
+  background: var(--cream-3);
+  border: 1px solid var(--cream-3);
+  border-radius: 4px;
+  overflow: hidden;
+  grid-template-areas:
+    "sense sense design"
+    "micro analytics analytics";
+}
+
+@media (max-width: 760px) {
+  .craft-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "sense"
+      "design"
+      "micro"
+      "analytics";
+  }
+}
+
+.craft-pillar {
+  background: var(--cream);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.craft-pillar[data-pillar="sense"]     { grid-area: sense; }
+.craft-pillar[data-pillar="design"]    { grid-area: design; }
+.craft-pillar[data-pillar="micro"]     { grid-area: micro; }
+.craft-pillar[data-pillar="analytics"]{ grid-area: analytics; }
+
+.craft-pillar[data-pillar="sense"],
+.craft-pillar[data-pillar="analytics"] {
+  background: var(--cream-2);
+}
+
+.pillar-number {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--rust);
+  letter-spacing: 0.08em;
+}
+
+.pillar-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.pillar-body {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+
+.pillar-examples {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cream-3);
+}
+
+.pillar-examples li {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.pillar-examples li strong {
+  color: var(--ink);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.8125rem;
+}
+
+.pillar-quote {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--cream-3);
+}
+
+.pillar-quote blockquote {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.pillar-quote cite {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+/* ── PLG SECTION ────────────────────────────────────── */
+.plg-section {
+  padding: 96px 0;
+  border-bottom: 1px solid var(--cream-3);
+}
+
+.plg-layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .plg-layout { grid-template-columns: 1fr; gap: 48px; }
+}
+
+.plg-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.plg-title em { font-style: italic; color: var(--rust); }
+
+.plg-description {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  line-height: 1.7;
+  max-width: 52ch;
+}
+
+svg.plg-orbit {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  svg.plg-orbit { max-width: 300px; }
+}
+
+.plg-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.plg-stage {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--cream-3);
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 24px;
+  align-items: baseline;
+}
+
+.plg-stage:first-child { border-top: 1px solid var(--cream-3); }
+
+.plg-stage-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+  color: var(--rust);
+}
+
+.plg-stage-text {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.plg-stage-text strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.plg-stage-text em {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  display: block;
+  margin-top: 6px;
+  font-optical-sizing: auto;
+}
+
+/* ── FOOTER ─────────────────────────────────────────── */
+footer {
+  padding: 48px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-2);
+  font-optical-sizing: auto;
+}
+
+.footer-note {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a class="nav-logo" href="#">Build Right</a>
+  <ul class="nav-links">
+    <li><a href="#framework">Framework</a></li>
+    <li><a href="#craft">Craft</a></li>
+    <li><a href="#plg">PLG Loop</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">v60samurai · Product Framework · 2026</div>
+    <h1 class="hero-title">Build<br><em>Right.</em></h1>
+    <div class="hero-body">
+      <p class="hero-lead">
+        A framework for PMs who stop using templates and start
+        thinking for themselves. From finding the real problem
+        to shipping the first version that proves it.
+      </p>
+      <div class="hero-principles">
+        <p><strong>What this is not:</strong> a checklist. It is a way to think.</p>
+        <p><strong>The shift:</strong> from "what framework do I use?" to "what is actually true here?"</p>
+        <p><strong>What is added:</strong> product sense, design, micro-interactions, and analytics at every phase. Not things you add after launch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOUBLE DIAMOND -->
+  <section class="diamond-section" id="framework">
+    <div class="diamond-label">The Double Diamond: Problem Space to Solution Space</div>
+    <div class="diamond-wrap" data-reveal>
+      <svg class="double-diamond" viewBox="0 0 900 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg-left" x1="0" y1="0" x2="450" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="oklch(53% 0.165 42)" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="oklch(53% 0.165 42)" stop-opacity="0.3"/>
+          </linearGradient>
+          <linearGradient id="lg-right" x1="450" y1="0" x2="900" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="oklch(40% 0.125 155)" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="oklch(40% 0.125 155)" stop-opacity="0.7"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Fill -->
+        <path d="M0,80 L220,16 L440,80 L220,144 Z" fill="oklch(53% 0.165 42 / 0.04)"/>
+        <path d="M440,80 L680,16 L900,80 L680,144 Z" fill="oklch(40% 0.125 155 / 0.04)"/>
+
+        <!-- Left diamond outline -->
+        <path class="dd-path" d="M0,80 L220,16 L440,80 L220,144 Z"
+          stroke="url(#lg-left)" stroke-width="1.5" fill="none"/>
+
+        <!-- Right diamond outline -->
+        <path class="dd-path dd-path-right" d="M440,80 L680,16 L900,80 L680,144 Z"
+          stroke="url(#lg-right)" stroke-width="1.5" fill="none"/>
+
+        <!-- Center divider -->
+        <line x1="440" y1="24" x2="440" y2="136"
+          stroke="oklch(60% 0.01 258 / 0.25)" stroke-width="1" stroke-dasharray="3 4"/>
+
+        <!-- Diverge/Converge labels -->
+        <text x="130" y="10" font-family="Figtree,sans-serif" font-size="9" font-weight="600"
+          fill="oklch(53% 0.165 42)" opacity="0.6" text-anchor="middle" letter-spacing="2">DIVERGE</text>
+        <text x="340" y="10" font-family="Figtree,sans-serif" font-size="9" font-weight="600"
+          fill="oklch(53% 0.165 42)" opacity="0.4" text-anchor="middle" letter-spacing="2">CONVERGE</text>
+        <text x="560" y="10" font-family="Figtree,sans-serif" font-size="9" font-weight="600"
+          fill="oklch(40% 0.125 155)" opacity="0.4" text-anchor="middle" letter-spacing="2">DIVERGE</text>
+        <text x="770" y="10" font-family="Figtree,sans-serif" font-size="9" font-weight="600"
+          fill="oklch(40% 0.125 155)" opacity="0.6" text-anchor="middle" letter-spacing="2">CONVERGE</text>
+
+        <!-- Phase name labels -->
+        <text x="148" y="87" font-family="Fraunces,Georgia,serif" font-size="15" font-weight="500"
+          fill="oklch(53% 0.165 42)" text-anchor="middle">Discover</text>
+        <text x="345" y="87" font-family="Fraunces,Georgia,serif" font-size="15" font-weight="500"
+          fill="oklch(42% 0.14 42)" text-anchor="middle">Define</text>
+        <text x="555" y="87" font-family="Fraunces,Georgia,serif" font-size="15" font-weight="500"
+          fill="oklch(40% 0.125 155)" text-anchor="middle">Ideate</text>
+        <text x="762" y="87" font-family="Fraunces,Georgia,serif" font-size="15" font-weight="500"
+          fill="oklch(36% 0.11 155)" text-anchor="middle">Build</text>
+
+        <!-- Start & MVP endpoints -->
+        <circle cx="0" cy="80" r="4" fill="oklch(62% 0.010 258)"/>
+        <text x="6" y="102" font-family="Figtree,sans-serif" font-size="9" fill="oklch(62% 0.010 258)">start</text>
+        <circle cx="900" cy="80" r="4" fill="oklch(40% 0.125 155)" opacity="0.7"/>
+        <text x="894" y="102" font-family="Figtree,sans-serif" font-size="9" fill="oklch(40% 0.125 155)"
+          text-anchor="end">MVP</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- PHASES -->
+  <div class="phases">
+
+    <!-- ── 01 DISCOVER ─────────────────────────────── -->
+    <div class="phase" data-reveal>
+      <div class="phase-main">
+        <span class="phase-number-bg" aria-hidden="true">01</span>
+        <div class="phase-eyebrow">
+          <span class="phase-tag">Discover</span>
+          <span class="phase-mode-tag">Diverge</span>
+        </div>
+        <h2 class="phase-heading">The world is wider<br>than your brief.</h2>
+        <p class="phase-tagline">Put down everything you think you know. Look at what is actually happening.</p>
+        <div class="phase-rule"></div>
+        <div class="phase-grid">
+          <div>
+            <p class="phase-col-title">Activities</p>
+            <ul class="phase-list">
+              <li><strong>JTBD interviews:</strong> ask about real moments, not preferences. "Walk me through the last time you did this."</li>
+              <li><strong>Desk research:</strong> market reports, Reddit threads, App Store reviews, competitor teardowns</li>
+              <li><strong>Analogous markets:</strong> find other industries that solved the same kind of problem</li>
+              <li><strong>5 Whys on your own guesses:</strong> challenge every belief you walked in with</li>
+              <li><strong>Observe, don't survey:</strong> watch what people do, not what they say they do</li>
+            </ul>
+          </div>
+          <div>
+            <p class="phase-col-title">Outputs</p>
+            <ul class="phase-list">
+              <li>Hypothesis list ranked by how confident you are in each one</li>
+              <li>Interview insights: exact quotes, not your summary of them</li>
+              <li>Assumption log: what you believe vs. what you have actually seen</li>
+              <li>Broad problem map with clusters of related pain</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="phase-example" data-reveal data-reveal-delay="2">
+        <div class="example-card">
+          <p class="example-company">Slack</p>
+          <p class="example-body">Slack started as the internal chat for Glitch, a failed video game. The founders noticed the tool they built for their own team was better than the game they were making. They built on what was actually working.</p>
+          <div class="example-result">
+            <strong>The lesson:</strong> The best problems hide in your own behavior. Discover means being honest enough to see what is really happening, not what you hoped to find.
+          </div>
+        </div>
+        <div class="example-quote">
+          <blockquote>"We used to joke internally that the best thing we ever made was a way to talk to each other."</blockquote>
+          <cite>Stewart Butterfield, Slack CEO</cite>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ── 02 DEFINE ───────────────────────────────── -->
+    <div class="phase" data-reveal>
+      <div class="phase-main">
+        <span class="phase-number-bg" aria-hidden="true">02</span>
+        <div class="phase-eyebrow">
+          <span class="phase-tag">Define</span>
+          <span class="phase-mode-tag">Converge</span>
+        </div>
+        <h2 class="phase-heading">Who is suffering most,<br>and why right now?</h2>
+        <p class="phase-tagline">Pick who you are building for. Define your North Star before anything else.</p>
+        <div class="phase-rule"></div>
+        <div class="phase-grid">
+          <div>
+            <p class="phase-col-title">Activities</p>
+            <ul class="phase-list">
+              <li><strong>Affinity map</strong> all research. Themes come from volume, not cleverness.</li>
+              <li><strong>Pain x Frequency matrix</strong>. Severe but rare is not solvable. Frequent but mild is not worth it.</li>
+              <li>Define your <strong>ICP</strong> <span class="added-badge">added</span> -- specific job, trigger, context, current workaround. Not a persona with a stock photo.</li>
+              <li>Define your <strong>North Star Metric</strong> <span class="added-badge">added</span> -- one number that shows value delivered, not activity.</li>
+              <li>Write a one-sentence <strong>problem statement</strong> that could be proven wrong.</li>
+              <li><strong>Competitive audit</strong> -- who else solves this? Why would someone switch to you? What do you have that they don't?</li>
+            </ul>
+          </div>
+          <div>
+            <p class="phase-col-title">Outputs</p>
+            <ul class="phase-list">
+              <li>ICP definition <span class="added-badge">added</span> -- job, context, trigger, current workaround, switching cost</li>
+              <li>Narrowed problem statement -- one sentence, can be proven wrong</li>
+              <li>North Star Metric <span class="added-badge">added</span> -- Airbnb: nights booked, Slack: messages sent, Notion: blocks created</li>
+              <li>Top 3 pain points, max</li>
+              <li>Positioning hypothesis -- "we win because [X], for [Y user], over [Z alternative]"</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="phase-example" data-reveal data-reveal-delay="2">
+        <div class="example-card">
+          <p class="example-company">Facebook · 7 Friends in 10 Days</p>
+          <p class="example-body">Facebook found that new users who added 7 friends in 10 days kept coming back. This changed their whole focus -- from getting sign-ups to getting every new user to their 7th friend fast.</p>
+          <div class="example-result">
+            <strong>The lesson:</strong> DEFINE reframes the problem before you build. Your NSM should predict value delivered, not vanity. Sign-ups and page views are vanity. Revenue is too late.
+          </div>
+        </div>
+        <div class="example-card">
+          <p class="example-company">Superhuman</p>
+          <p class="example-body">Rahul Vohra used one question: "How would you feel if you could no longer use Superhuman?" Users who said "very disappointed" (40%+) were the real ICP. Everyone else was noise.</p>
+          <div class="example-result">
+            <strong>North Star examples:</strong> nights booked, messages sent per user, listening time, blocks created, deals closed
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ── 03 IDEATE ───────────────────────────────── -->
+    <div class="phase" data-reveal>
+      <div class="phase-main">
+        <span class="phase-number-bg" aria-hidden="true">03</span>
+        <div class="phase-eyebrow">
+          <span class="phase-tag">Ideate</span>
+          <span class="phase-mode-tag">Diverge</span>
+        </div>
+        <h2 class="phase-heading">How does value reach users<br>and <em style="font-family:'Fraunces',serif;font-style:italic;">spread?</em></h2>
+        <p class="phase-tagline">Design how value reaches users and how it spreads. Build the growth loop from day one.</p>
+        <div class="phase-rule"></div>
+        <div class="phase-grid">
+          <div>
+            <p class="phase-col-title">Activities</p>
+            <ul class="phase-list">
+              <li><strong>Unconstrained brainstorm</strong> -- no filtering. Volume first, judgment later.</li>
+              <li><strong>User flow design</strong> -- map the full journey from entry to Aha Moment to habit</li>
+              <li>Design <strong>PLG natively</strong> -- acquisition hook, activation path, retention loop, referral mechanic. Not afterthoughts.</li>
+              <li>Define the <strong>Aha Moment</strong> <span class="added-badge">added</span> -- the exact, measurable moment a user first gets the value. Name it.</li>
+              <li>Set the <strong>paywall position</strong> -- where does free end and paid begin? This one decision shapes your Aha Moment, your referral mechanic, and who your real ICP is.</li>
+              <li><strong>Impact x Effort matrix</strong> -- score features against your North Star, not general utility</li>
+            </ul>
+          </div>
+          <div>
+            <p class="phase-col-title">Outputs</p>
+            <ul class="phase-list">
+              <li>Top 5 features for MVP, scored against your NSM</li>
+              <li>User flow with PLG stages marked at each step</li>
+              <li>Aha Moment definition <span class="added-badge">added</span> -- measurable event, time-bound. Example: "user sends first 10 messages in 24h"</li>
+              <li>Growth mechanic sketch -- viral loop or referral hook built into the core feature</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="phase-example" data-reveal data-reveal-delay="2">
+        <div class="example-card">
+          <p class="example-company">Figma</p>
+          <p class="example-body">Figma's share link is not a feature -- it is the whole growth engine. Every link sent is potential acquisition. The recipient needs an account to comment. The referral loop is the core feature.</p>
+          <div class="example-result">
+            <strong>The lesson:</strong> The best PLG mechanics feel like the core product. If your growth mechanic feels like a campaign, you got it wrong.
+          </div>
+        </div>
+        <div class="example-card">
+          <p class="example-company">Loom</p>
+          <p class="example-body">Every Loom video sent is acquisition. The viewer experiences the product before signing up. The video is the value demo. Activation happens before account creation.</p>
+          <div class="example-result">
+            <strong>Aha Moment examples:</strong> Slack -- first team reaches 2,000 messages. Dropbox -- first file synced across 2 devices. Airbnb -- first booking completed.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ── 04 BUILD ────────────────────────────────── -->
+    <div class="phase" data-reveal>
+      <div class="phase-main">
+        <span class="phase-number-bg" aria-hidden="true">04</span>
+        <div class="phase-eyebrow">
+          <span class="phase-tag">Build</span>
+          <span class="phase-mode-tag">Converge</span>
+        </div>
+        <h2 class="phase-heading">What's the minimum<br>proof of value?</h2>
+        <p class="phase-tagline">Ship something real, measurable, and honest. Not a demo. Not a slide.</p>
+        <div class="phase-rule"></div>
+        <div class="phase-grid">
+          <div>
+            <p class="phase-col-title">Activities</p>
+            <ul class="phase-list">
+              <li>Write the <strong>PRD</strong> -- problem, ICP, NSM, features, non-goals. Non-goals matter as much as goals.</li>
+              <li>Cut scope to the <strong>Aha Moment path</strong> -- MVP is one core pain, one clear "this is it" moment</li>
+              <li><strong>Vibe code / prototype</strong> -- once the PRD is locked, build the real thing. Slides prove nothing.</li>
+              <li><strong>Instrument from day 1</strong> <span class="added-badge">added</span> -- decide what to track before you write a line of code</li>
+              <li>Define <strong>launch success criteria</strong> upfront -- what does "it worked" look like in 30 days?</li>
+            </ul>
+          </div>
+          <div>
+            <p class="phase-col-title">Outputs</p>
+            <ul class="phase-list">
+              <li>PRD -- a living document, not a contract</li>
+              <li>Working MVP -- real product, real users, real value</li>
+              <li>Instrumentation plan <span class="added-badge">added</span> -- activation events, retention signals, referral triggers. All tracked from launch.</li>
+              <li>Launch criteria -- activation %, D7 retention target, referral coefficient baseline</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="phase-example" data-reveal data-reveal-delay="2">
+        <div class="example-card">
+          <p class="example-company">Dropbox</p>
+          <p class="example-body">Drew Houston's MVP was a 3-minute demo video -- not working code. The landing page got 75,000 sign-ups overnight. They proved demand before writing a single line of code. The video was the test.</p>
+          <div class="example-result">
+            <strong>The lesson:</strong> The question is not "does this work?" -- it is "does anyone want this?" Prove demand before building.
+          </div>
+        </div>
+        <div class="example-card">
+          <p class="example-company">Stripe</p>
+          <p class="example-body">Stripe's docs are the product. For developer tools, the docs are the experience. Stripe invested more in doc design than most companies spend on features. They knew where value was actually delivered.</p>
+          <div class="example-result">
+            <strong>Track these:</strong> time to first activation, % reaching Aha Moment in 24h, D7/D30 retention cohorts, K-factor (viral coefficient), support ticket volume by feature
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ── 05 GROW ────────────────────────────────── -->
+    <div class="phase" data-reveal>
+      <div class="phase-main">
+        <span class="phase-number-bg" aria-hidden="true">05</span>
+        <div class="phase-eyebrow">
+          <span class="phase-tag">Grow</span>
+          <span class="phase-mode-tag">Learn</span>
+        </div>
+        <h2 class="phase-heading">Did it work?<br>What does the data say?</h2>
+        <p class="phase-tagline">Ship is not done. Ship is where the real work starts.</p>
+        <div class="phase-rule"></div>
+        <div class="phase-grid">
+          <div>
+            <p class="phase-col-title">Activities</p>
+            <ul class="phase-list">
+              <li><strong>Read cohorts, not totals</strong> -- D7/D30 retention by source, device, and ICP segment. Averages hide the truth.</li>
+              <li><strong>Interview churned users</strong> -- not power users. People who left know more about your real problem than people who stayed.</li>
+              <li><strong>Activation funnel audit</strong> -- at which step do users drop before the Aha Moment? That step is your next sprint.</li>
+              <li><strong>K-factor check</strong> -- is the referral mechanic you designed actually firing?</li>
+              <li><strong>Iterate vs. pivot decision</strong> -- PMF score below 40%? Go back to DEFINE, not IDEATE. Activation below 20%? Fix the funnel, not the feature.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="phase-col-title">Outputs</p>
+            <ul class="phase-list">
+              <li>Clear call: iterate (product) / reposition (ICP or message) / pivot (problem) / kill</li>
+              <li>Updated ICP if your real users are not who you thought</li>
+              <li>Updated NSM if your proxy metric was wrong</li>
+              <li>Next sprint scope -- one change, one hypothesis, one measurement</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="phase-example" data-reveal data-reveal-delay="2">
+        <div class="example-card">
+          <p class="example-company">Instagram · Pivoted from Burbn</p>
+          <p class="example-body">Burbn was a check-in app, like Foursquare with photos. Users ignored everything except photo sharing. Kevin Systrom stripped out every feature except photos, likes, and comments. The data told him what the real product was. He listened.</p>
+          <div class="example-result">
+            <strong>The lesson:</strong> Most pivots fail because founders wait too long or change too much. The data usually shows you exactly which part to keep. Read it honestly.
+          </div>
+        </div>
+        <div class="example-card">
+          <p class="example-company">Pivot signals</p>
+          <p class="example-body">D7 retention below 25% (consumer) or 40% (B2B SaaS). Activation rate below 20%. PMF score below 40% very disappointed. Any one of these sends you back to DEFINE with new data, not new opinions.</p>
+          <div class="example-result">
+            <strong>What GROW feeds back:</strong> real ICP (not assumed), real Aha Moment timing, real referral behavior. Update DEFINE. Run the loop again.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+  </div><!-- /phases -->
+
+  <!-- CRAFT SECTION -->
+  <section class="craft-section" id="craft">
+    <div class="craft-header" data-reveal>
+      <div>
+        <div class="section-rule"></div>
+        <h2 class="craft-section-title">The craft layer.<br>What separates <em>used</em><br>from <em>loved.</em></h2>
+      </div>
+      <p class="craft-intro">
+        The double diamond gets you to a working product. Craft is what makes
+        people talk about it. Product sense, design, micro-interactions,
+        and analytics are not phases -- they run under every decision you make.
+      </p>
+    </div>
+
+    <div class="craft-grid" data-reveal>
+
+      <!-- Product Sense -->
+      <div class="craft-pillar" data-pillar="sense">
+        <p class="pillar-number">I</p>
+        <h3 class="pillar-title">Product Sense</h3>
+        <p class="pillar-body">
+          Product sense is knowing the right call with incomplete data. It is not intuition -- it is pattern recognition from watching what works and what doesn't. You build it by using products obsessively, studying past decisions, and doing user interviews until they bore you.
+        </p>
+        <ul class="pillar-examples">
+          <li>
+            <strong>Twitter's "Follow" mechanic</strong>
+            Jack Dorsey saw that one-way following (vs. two-way friending) would change who creates content. One decision changed the power structure of the internet.
+          </li>
+          <li>
+            <strong>Airbnb's photography insight</strong>
+            Early conversion was bad. The founders saw the problem was bad photos -- not pricing or UX. They flew to New York with a camera. Spent $5K. Bookings doubled in a week.
+          </li>
+          <li>
+            <strong>The JTBD milkshake study</strong>
+            McDonald's thought people bought milkshakes for taste. Research showed commuters used them for the morning commute -- thick enough to last 45 minutes, one hand, no mess. The job was never about the shake.
+          </li>
+        </ul>
+        <div class="pillar-quote">
+          <blockquote>"Fall in love with the problem, not the solution."</blockquote>
+          <cite>Uri Levine, Waze co-founder</cite>
+        </div>
+      </div>
+
+      <!-- Design as Strategy -->
+      <div class="craft-pillar" data-pillar="design">
+        <p class="pillar-number">II</p>
+        <h3 class="pillar-title">Design as Strategy</h3>
+        <p class="pillar-body">
+          Design is not how it looks. Design is how it works -- and how fast someone gets the value. Visual hierarchy, whitespace, and type are not style choices. They are conversion rate improvements that never show up in A/B tests because nobody tests them.
+        </p>
+        <ul class="pillar-examples">
+          <li>
+            <strong>Apple's unboxing ritual</strong>
+            The packaging is built to create a peak moment before the device turns on. The experience starts at first touch, not first boot.
+          </li>
+          <li>
+            <strong>Linear's visual density</strong>
+            Linear is deliberately dense -- no wasted padding, no pointless animation. This tells engineers that the product respects their time.
+          </li>
+        </ul>
+        <div class="pillar-quote">
+          <blockquote>"Design is not just what it looks like and feels like. Design is how it works."</blockquote>
+          <cite>Steve Jobs</cite>
+        </div>
+      </div>
+
+      <!-- Micro-interactions -->
+      <div class="craft-pillar" data-pillar="micro">
+        <p class="pillar-number">III</p>
+        <h3 class="pillar-title">Micro­interactions</h3>
+        <p class="pillar-body">
+          Micro-interactions are the gap between a product that works and one that feels alive. They make users feel speed, intelligence, and care. Power users come from mastery -- and mastery starts with interactions that reward attention.
+        </p>
+        <ul class="pillar-examples">
+          <li>
+            <strong>Linear's ⌘K command palette</strong>
+            Power users who use keyboard shortcuts don't leave. Mastery creates switching cost. The interaction is the retention strategy.
+          </li>
+          <li>
+            <strong>Notion's / command</strong>
+            Lowers the floor without raising the ceiling. New users can format without shortcuts. Experts can fly. One interaction works for both.
+          </li>
+          <li>
+            <strong>Duolingo's streak freeze</strong>
+            Precisely timed -- appears the moment before churn. The copy, the timing, the visual weight are all built for one outcome: keep the streak alive tonight.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Analytics -->
+      <div class="craft-pillar" data-pillar="analytics">
+        <p class="pillar-number">IV</p>
+        <h3 class="pillar-title">Analytics &amp; Instrumentation</h3>
+        <p class="pillar-body">
+          The goal is not to track everything -- it is to track the right things from the start. Analytics is not a review after the fact. It is a live loop that tells you if your DEFINE assumptions were right and if your Aha Moment is landing.
+        </p>
+        <ul class="pillar-examples">
+          <li>
+            <strong>Facebook's 7/10 activation rule</strong>
+            "7 friends in 10 days" rebuilt their whole onboarding. One metric from cohort analysis became the North Star for thousands of people.
+          </li>
+          <li>
+            <strong>Slack's 2,000-message threshold</strong>
+            Teams that sent 2,000 messages had near 100% retention. This became the activation target -- not sign-ups, not DAU. One milestone predicted everything else.
+          </li>
+          <li>
+            <strong>What to track:</strong> Time to Aha Moment, D1/D7/D30 retention cohorts, viral K-factor, activation %. What to ignore: total sign-ups, page views, app downloads. These are vanity, not signal.
+          </li>
+          <li>
+            <strong>Improving activation 10% beats improving acquisition 10%</strong> for almost every early product. Fix the leaky bucket before filling it faster.
+          </li>
+        </ul>
+        <div class="pillar-quote">
+          <blockquote>"If you can't measure it, you can't improve it. But if you measure the wrong thing, you'll optimize toward the wrong outcome."</blockquote>
+          <cite>Paraphrased from Goodhart's Law</cite>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PLG SECTION -->
+  <section class="plg-section" id="plg">
+    <div class="section-rule" data-reveal></div>
+    <div class="plg-layout">
+
+      <!-- Circle diagram -->
+      <div data-reveal>
+        <svg class="plg-orbit" viewBox="0 0 360 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0.5 L0,6.5 L7,3.5 Z" fill="oklch(53% 0.165 42 / 0.6)"/>
+            </marker>
+            <marker id="arr-pale" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0.5 L0,6.5 L7,3.5 Z" fill="oklch(53% 0.165 42 / 0.3)"/>
+            </marker>
+          </defs>
+
+          <!-- Orbit circle -->
+          <circle cx="180" cy="190" r="120"
+            stroke="oklch(53% 0.165 42 / 0.15)" stroke-width="1" fill="none"/>
+
+          <!-- Quarter arcs with arrows (trimmed to avoid nodes) -->
+          <!-- Top→Right (ACQUIRE→ACTIVATE) -->
+          <path d="M218,76 A120,120 0 0,1 294,152"
+            stroke="oklch(53% 0.165 42 / 0.6)" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+          <!-- Right→Bottom (ACTIVATE→RETAIN) -->
+          <path d="M297,228 A120,120 0 0,1 218,304"
+            stroke="oklch(53% 0.165 42 / 0.45)" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+          <!-- Bottom→Left (RETAIN→REFER) -->
+          <path d="M142,304 A120,120 0 0,1 66,228"
+            stroke="oklch(53% 0.165 42 / 0.35)" stroke-width="1.5" fill="none" marker-end="url(#arr-pale)"/>
+          <!-- Left→Top (REFER→ACQUIRE) -->
+          <path d="M63,152 A120,120 0 0,1 142,76"
+            stroke="oklch(53% 0.165 42 / 0.25)" stroke-width="1.5" fill="none" marker-end="url(#arr-pale)"/>
+
+          <!-- Node: ACQUIRE (top, 180,70) -->
+          <circle cx="180" cy="70" r="30" fill="oklch(96.8% 0.009 88)" stroke="oklch(53% 0.165 42)" stroke-width="1.5"/>
+          <text x="180" y="66" font-family="Fraunces,Georgia,serif" font-size="9" font-weight="500"
+            fill="oklch(53% 0.165 42)" text-anchor="middle">ACQUIRE</text>
+          <text x="180" y="78" font-family="Figtree,sans-serif" font-size="7.5"
+            fill="oklch(62% 0.010 258)" text-anchor="middle">awareness</text>
+
+          <!-- Node: ACTIVATE (right, 300,190) -->
+          <circle cx="300" cy="190" r="30" fill="oklch(96.8% 0.009 88)" stroke="oklch(53% 0.165 42)" stroke-width="1.5"/>
+          <text x="300" y="186" font-family="Fraunces,Georgia,serif" font-size="9" font-weight="500"
+            fill="oklch(53% 0.165 42)" text-anchor="middle">ACTIVATE</text>
+          <text x="300" y="198" font-family="Figtree,sans-serif" font-size="7.5"
+            fill="oklch(62% 0.010 258)" text-anchor="middle">aha moment</text>
+
+          <!-- Node: RETAIN (bottom, 180,310) -->
+          <circle cx="180" cy="310" r="30" fill="oklch(96.8% 0.009 88)" stroke="oklch(53% 0.165 42 / 0.7)" stroke-width="1.5"/>
+          <text x="180" y="306" font-family="Fraunces,Georgia,serif" font-size="9" font-weight="500"
+            fill="oklch(53% 0.165 42 / 0.7)" text-anchor="middle">RETAIN</text>
+          <text x="180" y="318" font-family="Figtree,sans-serif" font-size="7.5"
+            fill="oklch(62% 0.010 258)" text-anchor="middle">habit loop</text>
+
+          <!-- Node: REFER (left, 60,190) -->
+          <circle cx="60" cy="190" r="30" fill="oklch(96.8% 0.009 88)" stroke="oklch(53% 0.165 42 / 0.5)" stroke-width="1.5"/>
+          <text x="60" y="186" font-family="Fraunces,Georgia,serif" font-size="9" font-weight="500"
+            fill="oklch(53% 0.165 42 / 0.5)" text-anchor="middle">REFER</text>
+          <text x="60" y="198" font-family="Figtree,sans-serif" font-size="7.5"
+            fill="oklch(62% 0.010 258)" text-anchor="middle">viral loop</text>
+
+          <!-- Center label -->
+          <text x="180" y="184" font-family="Fraunces,Georgia,serif" font-size="13" font-style="italic"
+            fill="oklch(62% 0.010 258)" text-anchor="middle" font-optical-sizing="auto">growth</text>
+          <text x="180" y="200" font-family="Fraunces,Georgia,serif" font-size="13" font-style="italic"
+            fill="oklch(62% 0.010 258)" text-anchor="middle" font-optical-sizing="auto">loop</text>
+
+          <!-- Feedback arrow: ACTIVATE back to DEFINE (represented as inner note) -->
+          <text x="180" y="350" font-family="Figtree,sans-serif" font-size="8.5" font-weight="500"
+            fill="oklch(40% 0.125 155)" text-anchor="middle" letter-spacing="0.5">
+            ↺ GROW data feeds back into DEFINE
+          </text>
+        </svg>
+      </div>
+
+      <!-- PLG stage descriptions -->
+      <div>
+        <h2 class="plg-title" data-reveal>Designed in.<br><em>Not bolted on.</em></h2>
+        <p class="plg-description" data-reveal data-reveal-delay="1">PLG is not a growth hack. It is a product philosophy: the product is the primary acquisition, activation, and retention engine. Design these mechanics in IDEATE, not after launch.</p>
+
+        <div class="plg-stages" style="margin-top: 40px;">
+          <div class="plg-stage" data-reveal>
+            <span class="plg-stage-name">Acquire</span>
+            <p class="plg-stage-text">How do users find you without paid ads? <strong>Organic loops:</strong> SEO, word of mouth, embedded virality. The product must be shareable by design. <em>Loom: every video sent is a product demo.</em></p>
+          </div>
+          <div class="plg-stage" data-reveal data-reveal-delay="1">
+            <span class="plg-stage-name">Activate</span>
+            <p class="plg-stage-text">Do they reach the Aha Moment? <strong>Time-to-value is the only activation metric that matters.</strong> Define it before you build. Cut every step between sign-up and the moment they get it. <em>Superhuman: 1:1 onboarding to find each user's Aha Moment.</em></p>
+          </div>
+          <div class="plg-stage" data-reveal data-reveal-delay="2">
+            <span class="plg-stage-name">Retain</span>
+            <p class="plg-stage-text">Do they come back? Build habit loops through progressive mastery, variable reward, and rising switching cost. <strong>D7 retention is your PMF proxy.</strong> Below 25% for consumer means something is broken -- marketing will not fix it. <em>Linear: keyboard shortcuts turn users into power users who never leave.</em></p>
+          </div>
+          <div class="plg-stage" data-reveal data-reveal-delay="3">
+            <span class="plg-stage-name">Refer</span>
+            <p class="plg-stage-text">Does value spread outward? The best referral mechanics are built into the core product -- not incentive programs. <strong>K-factor above 1 means compounding growth.</strong> <em>Figma: share link is both the core feature and the whole distribution model.</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer data-reveal>
+    <p class="footer-name">Build Right · v60samurai</p>
+    <p class="footer-note">First principles · PLG native · Craft first · 2026</p>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+  /* Nav scroll behavior */
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 48);
+  }, { passive: true });
+
+  /* Scroll reveal with IntersectionObserver */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -60px 0px', threshold: 0.08 });
+
+  document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
